@@ -16,34 +16,29 @@ class _SecondScreenState extends State<SecondScreen> {
   Future<void> addName() async {
     if (nameCtr.text.isEmpty) return;
 
-    await FirebaseFirestore.instance.collection('quiz').doc('name').set({
+    await FirebaseFirestore.instance.collection('quiz').add({
       'name': nameCtr.text.trim(),
     });
     nameCtr.clear();
-
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute(builder: (_) => SecondScreen()));
   }
 
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
-    // appBar = FirebaseFirestore.instance.collection('quiz').doc().id;
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(appBar)),
+      appBar: AppBar(title: const Text("Quiz Results")),
       body: Column(
         children: [
-          Expanded(
+          Padding(
+            padding: const EdgeInsets.all(16.0),
             child: Column(
               children: [
                 TextField(controller: nameCtr),
-                ElevatedButton(onPressed: addName, child: Text("Go")),
+                ElevatedButton(onPressed: addName, child: const Text("Go")),
               ],
             ),
           ),
@@ -51,15 +46,18 @@ class _SecondScreenState extends State<SecondScreen> {
             child: StreamBuilder<QuerySnapshot>(
               stream: FirebaseFirestore.instance.collection('quiz').snapshots(),
               builder: (_, snapshot) {
-                return Expanded(
-                  child: ListView.builder(
-                    itemCount: snapshot.data!.docs.length,
-                    itemBuilder: (_, index) {
-                      var itemName = snapshot.data!.docs[index];
-                      appBar = itemName[index];
-                      return ListTile(title: Text(itemName['name']));
-                    },
-                  ),
+                if (!snapshot.hasData) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                return ListView.builder(
+                  itemCount: snapshot.data!.docs.length,
+                  itemBuilder: (_, index) {
+                    var doc = snapshot.data!.docs[index];
+                    return ListTile(
+                      title: Text(doc['name'] ?? 'No name'),
+                      subtitle: Text(doc.id),
+                    );
+                  },
                 );
               },
             ),

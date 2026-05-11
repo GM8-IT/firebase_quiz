@@ -22,7 +22,7 @@ class _FirstScreenState extends State<FirstScreen> {
 
     Navigator.of(
       context,
-    ).push(MaterialPageRoute(builder: (_) => SecondScreen()));
+    ).push(MaterialPageRoute(builder: (_) => const SecondScreen()));
   }
 
   @override
@@ -32,7 +32,7 @@ class _FirstScreenState extends State<FirstScreen> {
       body: Column(
         children: [
           TextField(controller: nameCtr),
-          ElevatedButton(onPressed: addName, child: Text("Go")),
+          ElevatedButton(onPressed: addName, child: const Text("Go")),
         ],
       ),
     );
